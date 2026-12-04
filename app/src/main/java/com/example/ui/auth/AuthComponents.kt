@@ -28,6 +28,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AccountBalanceWallet
 import androidx.compose.material.icons.rounded.CloudDone
+import androidx.compose.material.icons.rounded.DarkMode
+import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.PieChart
 import androidx.compose.material.icons.rounded.Savings
 import androidx.compose.material3.Button
@@ -36,6 +38,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -198,6 +201,8 @@ fun signOut(
 
 @Composable
 fun AuthScreen(
+    isDarkTheme: Boolean,
+    onToggleTheme: () -> Unit,
     onAuthSuccess: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -233,6 +238,28 @@ fun AuthScreen(
             .windowInsetsPadding(WindowInsets.safeDrawing),
         contentAlignment = Alignment.Center,
     ) {
+        Surface(
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .padding(16.dp),
+            shape = CircleShape,
+            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.9f),
+            tonalElevation = 2.dp,
+        ) {
+            IconButton(
+                onClick = onToggleTheme,
+                modifier = Modifier.testTag("auth_theme_toggle"),
+            ) {
+                Icon(
+                    imageVector = if (isDarkTheme) Icons.Rounded.LightMode else Icons.Rounded.DarkMode,
+                    contentDescription = stringResource(
+                        if (isDarkTheme) R.string.theme_switch_to_light else R.string.theme_switch_to_dark
+                    ),
+                    tint = MaterialTheme.colorScheme.primary,
+                )
+            }
+        }
+
         Column(
             modifier = Modifier
                 .widthIn(max = 520.dp)

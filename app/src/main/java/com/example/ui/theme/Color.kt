@@ -61,3 +61,15 @@ val CategoryColors = listOf(
     Color(0xFF3E5C76), // Educación
     Color(0xFF6B7D75), // Otros
 )
+
+val CategoryColorsDark = listOf(
+    Color(0xFF47C998), // Comida
+    Color(0xFF8FB4E8), // Transporte
+    Color(0xFFE6B84D), // Casa
+    Color(0xFF56C2BD), // Servicios
+    Color(0xFFEF7A7A), // Salud
+    Color(0xFF9EA2DF), // Ocio
+    Color(0xFF4DD0C8), // Ropa
+    Color(0xFF7FA6C9), // Educación
+    Color(0xFFA3B8AF), // Otros
+)

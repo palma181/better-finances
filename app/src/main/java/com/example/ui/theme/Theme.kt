@@ -15,6 +15,7 @@ import androidx.compose.ui.unit.dp
 
 @Immutable
 data class FinanceExtendedColors(
+    val isDark: Boolean,
     val income: Color,
     val onIncome: Color,
     val incomeContainer: Color,
@@ -24,9 +25,11 @@ data class FinanceExtendedColors(
     val warning: Color,
     val warningContainer: Color,
     val goldAccent: Color,
+    val categoryColors: List<Color>,
 )
 
 private val LightExtendedColors = FinanceExtendedColors(
+    isDark = false,
     income = IncomeEmerald,
     onIncome = Color.White,
     incomeContainer = IncomeEmeraldContainer,
@@ -36,9 +39,11 @@ private val LightExtendedColors = FinanceExtendedColors(
     warning = WarningAmberGold,
     warningContainer = WarningAmberGoldContainer,
     goldAccent = ChampagneGold,
+    categoryColors = CategoryColors,
 )
 
 private val DarkExtendedColors = FinanceExtendedColors(
+    isDark = true,
     income = IncomeEmeraldLight,
     onIncome = Color(0xFF042116),
     incomeContainer = IncomeEmeraldContainerDark,
@@ -48,6 +53,7 @@ private val DarkExtendedColors = FinanceExtendedColors(
     warning = WarningAmberGoldLight,
     warningContainer = Color(0xFF3D2A07),
     goldAccent = ChampagneGoldLight,
+    categoryColors = CategoryColorsDark,
 )
 
 val LocalFinanceColors = staticCompositionLocalOf { LightExtendedColors }

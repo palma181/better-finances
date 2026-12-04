@@ -60,5 +60,13 @@
     <string name="settings_export_json">Exportar JSON</string>
     <string name="settings_import_json">Importar JSON</string>
     <string name="settings_backup_hint">Tus datos se sincronizan en la nube con tu cuenta de Google. También puedes exportar o importar respaldos JSON compatibles.</string>
+    <string name="settings_appearance_title">Apariencia</string>
+    <string name="settings_appearance_subtitle">Alterna entre modo claro y nocturno para cuidar tu vista con poca luz.</string>
+    <string name="settings_dark_mode_switch">Modo oscuro nocturno</string>
+    <string name="theme_mode_system">Sistema</string>
+    <string name="theme_mode_light">Claro</string>
+    <string name="theme_mode_dark">Oscuro</string>
+    <string name="theme_switch_to_dark">Activar modo oscuro</string>
+    <string name="theme_switch_to_light">Activar modo claro</string>
     <string name="error_retry">Reintentar</string>
 </resources>

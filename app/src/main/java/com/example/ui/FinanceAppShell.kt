@@ -34,6 +34,8 @@ import androidx.compose.material.icons.outlined.ReceiptLong
 import androidx.compose.material.icons.outlined.Savings
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.rounded.AccountBalanceWallet
+import androidx.compose.material.icons.rounded.DarkMode
+import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.PieChart
 import androidx.compose.material.icons.rounded.ReceiptLong
 import androidx.compose.material.icons.rounded.Savings
@@ -41,6 +43,7 @@ import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -67,6 +70,7 @@ import androidx.compose.ui.unit.dp
 import androidx.credentials.CredentialManager
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.R
+import com.example.data.ThemeMode
 import com.example.data.model.FinanceDashboardData
 import com.example.ui.auth.signOut
 import com.example.ui.screens.BudgetsScreen
@@ -95,6 +99,10 @@ enum class AppTab(
 fun FinanceAppShell(
     viewModel: FinanceViewModel,
     currentUser: FirebaseUser,
+    themeMode: ThemeMode,
+    isDarkTheme: Boolean,
+    onSelectThemeMode: (ThemeMode) -> Unit,
+    onToggleTheme: () -> Unit,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val isBusy by viewModel.isBusy.collectAsStateWithLifecycle()
@@ -156,6 +164,20 @@ fun FinanceAppShell(
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             }
+                        }
+                    },
+                    actions = {
+                        IconButton(
+                            onClick = onToggleTheme,
+                            modifier = Modifier.testTag("topbar_theme_toggle"),
+                        ) {
+                            Icon(
+                                imageVector = if (isDarkTheme) Icons.Rounded.LightMode else Icons.Rounded.DarkMode,
+                                contentDescription = stringResource(
+                                    if (isDarkTheme) R.string.theme_switch_to_light else R.string.theme_switch_to_dark
+                                ),
+                                tint = MaterialTheme.colorScheme.primary,
+                            )
                         }
                     },
                     colors = TopAppBarDefaults.topAppBarColors(
@@ -323,6 +345,10 @@ fun FinanceAppShell(
 
                                     AppTab.SETTINGS -> SettingsScreen(
                                         data = data,
+                                        themeMode = themeMode,
+                                        isDarkTheme = isDarkTheme,
+                                        onSelectThemeMode = onSelectThemeMode,
+                                        onToggleTheme = onToggleTheme,
                                         userDisplayName = currentUser.displayName,
                                         userEmail = currentUser.email,
                                         isBusy = isBusy,

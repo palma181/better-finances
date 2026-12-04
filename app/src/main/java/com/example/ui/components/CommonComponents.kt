@@ -79,7 +79,6 @@ import com.example.data.model.IncomeCategory
 import com.example.data.model.PeriodGranularity
 import com.example.data.model.TransactionType
 import com.example.data.model.formatCurrency
-import com.example.ui.theme.CategoryColors
 import com.example.ui.theme.LocalFinanceColors
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -250,6 +249,7 @@ fun ExpenseDonutChart(
     modifier: Modifier = Modifier,
 ) {
     val trackColor = MaterialTheme.colorScheme.surfaceVariant
+    val palette = LocalFinanceColors.current.categoryColors
     Box(
         modifier = modifier.size(164.dp),
         contentAlignment = Alignment.Center,
@@ -276,7 +276,7 @@ fun ExpenseDonutChart(
                     val sweep = (entry.shareOfExpenses * 360f) - gap
                     if (sweep > 0.5f) {
                         drawArc(
-                            color = categoryColor(entry.category),
+                            color = palette[entry.category.colorIndex % palette.size],
                             startAngle = startAngle,
                             sweepAngle = sweep,
                             useCenter = false,
@@ -305,8 +305,11 @@ fun ExpenseDonutChart(
     }
 }
 
-fun categoryColor(category: ExpenseCategory): Color =
-    CategoryColors[category.colorIndex % CategoryColors.size]
+@Composable
+fun categoryColor(category: ExpenseCategory): Color {
+    val palette = LocalFinanceColors.current.categoryColors
+    return palette[category.colorIndex % palette.size]
+}
 
 fun categoryIcon(type: TransactionType, categoryLabel: String): ImageVector {
     if (type == TransactionType.INCOME) {
