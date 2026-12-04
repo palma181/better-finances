@@ -53,13 +53,13 @@
     <string name="action_cancel">Cancelar</string>
     <string name="action_delete">Borrar</string>
     <string name="action_save">Guardar</string>
-    <string name="settings_account_title">Cuenta conectada</string>
-    <string name="settings_sign_out">Cerrar sesión</string>
+    <string name="settings_storage_title">Almacenamiento en el dispositivo</string>
+    <string name="settings_storage_subtitle">Tus gastos, presupuestos y objetivos se guardan localmente en tu teléfono sin depender de servidores externos.</string>
     <string name="settings_currency_title">Moneda principal</string>
     <string name="settings_backup_title">Respaldo de datos (JSON)</string>
     <string name="settings_export_json">Exportar JSON</string>
     <string name="settings_import_json">Importar JSON</string>
-    <string name="settings_backup_hint">Tus datos se sincronizan en la nube con tu cuenta de Google. También puedes exportar o importar respaldos JSON compatibles.</string>
+    <string name="settings_backup_hint">Exporta o importa respaldos JSON compatibles en cualquier momento para mover tus datos entre dispositivos.</string>
     <string name="settings_appearance_title">Apariencia</string>
     <string name="settings_appearance_subtitle">Alterna entre modo claro y nocturno para cuidar tu vista con poca luz.</string>
     <string name="settings_dark_mode_switch">Modo oscuro nocturno</string>

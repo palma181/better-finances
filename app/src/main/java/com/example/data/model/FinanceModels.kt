@@ -1,15 +1,15 @@
 package com.example.data.model
 
-import androidx.annotation.Keep
-import com.google.firebase.Timestamp
-import com.google.firebase.firestore.DocumentId
-import com.google.firebase.firestore.IgnoreExtraProperties
-import com.google.firebase.firestore.ServerTimestamp
+import androidx.room.Entity
+import androidx.room.ForeignKey
+import androidx.room.Index
+import androidx.room.PrimaryKey
 import java.text.NumberFormat
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Currency
 import java.util.Locale
+import java.util.UUID
 import kotlin.math.ceil
 import kotlin.math.max
 
@@ -170,64 +170,59 @@ data class FinancePeriod(
     }
 }
 
-@Keep
-@IgnoreExtraProperties
+@Entity(tableName = "user_settings")
 data class UserSettingsDoc(
-    @DocumentId val id: String = "",
-    val userId: String = "",
+    @PrimaryKey val id: String = "preferences",
     val currency: String = CurrencyCode.MXN.code,
-    @ServerTimestamp val createdAt: Timestamp? = null,
-    @ServerTimestamp val updatedAt: Timestamp? = null,
 )
 
-@Keep
-@IgnoreExtraProperties
+@Entity(tableName = "transactions")
 data class TransactionDoc(
-    @DocumentId val id: String = "",
-    val userId: String = "",
+    @PrimaryKey val id: String = UUID.randomUUID().toString(),
     val type: String = TransactionType.EXPENSE.code,
     val category: String = ExpenseCategory.COMIDA.label,
     val amount: Double = 0.0,
     val date: String = "",
     val note: String? = null,
-    @ServerTimestamp val createdAt: Timestamp? = null,
-    @ServerTimestamp val updatedAt: Timestamp? = null,
+    val createdAtMillis: Long = System.currentTimeMillis(),
 )
 
-@Keep
-@IgnoreExtraProperties
+@Entity(tableName = "budgets")
 data class BudgetDoc(
-    @DocumentId val id: String = "",
-    val userId: String = "",
+    @PrimaryKey val id: String = "",
     val category: String = "",
     val granularity: String = PeriodGranularity.MONTH.name,
     val limit: Double = 0.0,
-    @ServerTimestamp val createdAt: Timestamp? = null,
-    @ServerTimestamp val updatedAt: Timestamp? = null,
+    val updatedAtMillis: Long = System.currentTimeMillis(),
 )
 
-@Keep
-@IgnoreExtraProperties
+@Entity(tableName = "goals")
 data class GoalDoc(
-    @DocumentId val id: String = "",
-    val userId: String = "",
+    @PrimaryKey val id: String = UUID.randomUUID().toString(),
     val name: String = "",
     val target: Double = 0.0,
     val dueDate: String? = null,
-    @ServerTimestamp val createdAt: Timestamp? = null,
-    @ServerTimestamp val updatedAt: Timestamp? = null,
+    val createdAtMillis: Long = System.currentTimeMillis(),
 )
 
-@Keep
-@IgnoreExtraProperties
+@Entity(
+    tableName = "goal_entries",
+    foreignKeys = [
+        ForeignKey(
+            entity = GoalDoc::class,
+            parentColumns = ["id"],
+            childColumns = ["goalId"],
+            onDelete = ForeignKey.CASCADE,
+        )
+    ],
+    indices = [Index(value = ["goalId"])],
+)
 data class GoalEntryDoc(
-    @DocumentId val id: String = "",
-    val userId: String = "",
+    @PrimaryKey val id: String = UUID.randomUUID().toString(),
     val goalId: String = "",
     val date: String = "",
     val amount: Double = 0.0,
-    @ServerTimestamp val createdAt: Timestamp? = null,
-    @ServerTimestamp val updatedAt: Timestamp? = null,
+    val createdAtMillis: Long = System.currentTimeMillis(),
 )
 
 object DateUtils {

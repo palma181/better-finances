@@ -63,22 +63,18 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.credentials.CredentialManager
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.R
 import com.example.data.ThemeMode
 import com.example.data.model.FinanceDashboardData
-import com.example.ui.auth.signOut
 import com.example.ui.screens.BudgetsScreen
 import com.example.ui.screens.GoalsScreen
 import com.example.ui.screens.OverviewScreen
 import com.example.ui.screens.SettingsScreen
 import com.example.ui.screens.TransactionsScreen
-import com.google.firebase.auth.FirebaseUser
 import kotlinx.coroutines.launch
 
 enum class AppTab(
@@ -98,7 +94,6 @@ enum class AppTab(
 @Composable
 fun FinanceAppShell(
     viewModel: FinanceViewModel,
-    currentUser: FirebaseUser,
     themeMode: ThemeMode,
     isDarkTheme: Boolean,
     onSelectThemeMode: (ThemeMode) -> Unit,
@@ -113,7 +108,6 @@ fun FinanceAppShell(
 
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
-    val context = LocalContext.current
 
     fun scrollToTab(tab: AppTab) {
         scope.launch {
@@ -349,19 +343,11 @@ fun FinanceAppShell(
                                         isDarkTheme = isDarkTheme,
                                         onSelectThemeMode = onSelectThemeMode,
                                         onToggleTheme = onToggleTheme,
-                                        userDisplayName = currentUser.displayName,
-                                        userEmail = currentUser.email,
                                         isBusy = isBusy,
                                         onSelectCurrency = { viewModel.setCurrency(it) },
                                         onBuildExportJson = { viewModel.buildExportJson() },
                                         onImportJson = { viewModel.importBackupJson(it) },
                                         onShowMessage = { msg -> scope.launch { snackbarHostState.showSnackbar(msg) } },
-                                        onSignOut = {
-                                            signOut(
-                                                credentialManager = CredentialManager.create(context),
-                                                scope = scope,
-                                            )
-                                        },
                                     )
                                 }
                             }

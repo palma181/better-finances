@@ -19,8 +19,6 @@ import com.example.data.model.PeriodGranularity
 import com.example.data.model.TransactionDoc
 import com.example.data.model.TransactionType
 import com.example.data.model.UserSettingsDoc
-import com.google.firebase.Timestamp
-import com.google.firebase.firestore.FirebaseFirestoreException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -41,7 +39,6 @@ sealed interface UiState<out T> {
 
 class FinanceViewModel(
     private val repository: FinanceRepository,
-    private val currentUserId: String,
 ) : ViewModel() {
 
     private val _selectedPeriod = MutableStateFlow(FinancePeriod.current(PeriodGranularity.MONTH))
@@ -54,11 +51,11 @@ class FinanceViewModel(
     val messages = _messages.asSharedFlow()
 
     val uiState: StateFlow<UiState<FinanceDashboardData>> = combine(
-        repository.observeSettings(currentUserId),
-        repository.observeTransactions(currentUserId),
-        repository.observeBudgets(currentUserId),
-        repository.observeGoals(currentUserId),
-        repository.observeGoalEntries(currentUserId),
+        repository.observeSettings(),
+        repository.observeTransactions(),
+        repository.observeBudgets(),
+        repository.observeGoals(),
+        repository.observeGoalEntries(),
         _selectedPeriod,
     ) { values ->
         @Suppress("UNCHECKED_CAST")
@@ -85,13 +82,9 @@ class FinanceViewModel(
         ) as UiState<FinanceDashboardData>
     }
         .catch { error ->
-            val firestoreError = generateSequence(error) { it.cause }
-                .filterIsInstance<FirebaseFirestoreException>()
-                .firstOrNull()
-            if (firestoreError == null && error is CancellationException) throw error
-            val rootError = firestoreError ?: error
-            Log.w(TAG, "Error observing finance state", rootError)
-            emit(UiState.Error(rootError.localizedMessage ?: "No se pudieron cargar tus datos."))
+            if (error is CancellationException) throw error
+            Log.w(TAG, "Error observing finance state", error)
+            emit(UiState.Error(error.localizedMessage ?: "No se pudieron cargar tus datos."))
         }
         .stateIn(
             scope = viewModelScope,
@@ -123,7 +116,7 @@ class FinanceViewModel(
     ) {
         viewModelScope.launch {
             _isBusy.value = true
-            val result = repository.addTransaction(currentUserId, type, category, amount, date, note)
+            val result = repository.addTransaction(type, category, amount, date, note)
             _isBusy.value = false
             result.onSuccess {
                 _selectedPeriod.value = _selectedPeriod.value.copy(anchorIsoDate = date)
@@ -137,7 +130,7 @@ class FinanceViewModel(
 
     fun deleteTransaction(transactionId: String) {
         viewModelScope.launch {
-            val result = repository.deleteTransaction(currentUserId, transactionId)
+            val result = repository.deleteTransaction(transactionId)
             result.onSuccess {
                 _messages.tryEmit("Movimiento eliminado")
             }.onFailure { err ->
@@ -149,7 +142,7 @@ class FinanceViewModel(
     fun setBudget(category: ExpenseCategory, limit: Double) {
         val granularity = _selectedPeriod.value.granularity
         viewModelScope.launch {
-            val result = repository.setCategoryBudget(currentUserId, category, granularity, limit)
+            val result = repository.setCategoryBudget(category, granularity, limit)
             result.onSuccess {
                 _messages.tryEmit("Presupuesto ${granularity.adjective} de ${category.label} actualizado")
             }.onFailure { err ->
@@ -166,7 +159,7 @@ class FinanceViewModel(
     ) {
         viewModelScope.launch {
             _isBusy.value = true
-            val result = repository.addGoal(currentUserId, name, target, dueDate)
+            val result = repository.addGoal(name, target, dueDate)
             _isBusy.value = false
             result.onSuccess {
                 _messages.tryEmit("Objetivo creado")
@@ -179,7 +172,7 @@ class FinanceViewModel(
 
     fun deleteGoal(goalId: String) {
         viewModelScope.launch {
-            val result = repository.deleteGoal(currentUserId, goalId)
+            val result = repository.deleteGoal(goalId)
             result.onSuccess {
                 _messages.tryEmit("Objetivo eliminado")
             }.onFailure { err ->
@@ -191,7 +184,6 @@ class FinanceViewModel(
     fun recordGoalEntry(goalId: String, amount: Double) {
         viewModelScope.launch {
             val result = repository.addGoalEntry(
-                userId = currentUserId,
                 goalId = goalId,
                 amount = amount,
                 date = DateUtils.todayIso(),
@@ -206,7 +198,7 @@ class FinanceViewModel(
 
     fun setCurrency(currency: CurrencyCode) {
         viewModelScope.launch {
-            val result = repository.setCurrency(currentUserId, currency)
+            val result = repository.setCurrency(currency)
             result.onSuccess {
                 _messages.tryEmit("Moneda actualizada a ${currency.code}")
             }.onFailure { err ->
@@ -223,7 +215,7 @@ class FinanceViewModel(
     fun importBackupJson(rawJson: String) {
         viewModelScope.launch {
             _isBusy.value = true
-            val result = repository.importBackupJson(currentUserId, rawJson)
+            val result = repository.importBackupJson(rawJson)
             _isBusy.value = false
             result.onSuccess { count ->
                 _messages.tryEmit("Respaldo importado ($count elementos)")
@@ -245,7 +237,7 @@ class FinanceViewModel(
 
         val sortedAllTx = transactions.sortedWith(
             compareByDescending<TransactionDoc> { it.date }
-                .thenByDescending { it.createdAt ?: Timestamp(0, 0) }
+                .thenByDescending { it.createdAtMillis }
         )
         val periodTx = sortedAllTx.filter { period.includesDate(it.date) }
 
@@ -293,7 +285,7 @@ class FinanceViewModel(
             .groupBy { it.goalId }
 
         val goalsWithProgress = goals
-            .sortedBy { it.createdAt ?: Timestamp(0, 0) }
+            .sortedBy { it.createdAtMillis }
             .map { goal ->
                 val goalEntries = entriesByGoal[goal.id].orEmpty()
                 GoalWithProgress(
