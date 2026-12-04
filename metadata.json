@@ -1,0 +1,6 @@
+{
+  "name": "Mis Gastos",
+  "description": "Control de gastos personales, presupuestos por categoría y objetivos de ahorro.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

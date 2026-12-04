@@ -1,0 +1,199 @@
+{
+  "entities": {
+    "UserSettings": {
+      "title": "UserSettings",
+      "description": "User currency preferences for Mis Gastos.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID owning this settings document."
+        },
+        "currency": {
+          "type": "string",
+          "enum": ["MXN", "USD", "EUR"],
+          "description": "Active display currency code."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when last updated (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": ["userId", "currency", "createdAt", "updatedAt"]
+    },
+    "Transaction": {
+      "title": "Transaction",
+      "description": "An income or expense movement recorded by the user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID owning this transaction."
+        },
+        "type": {
+          "type": "string",
+          "enum": ["g", "i"],
+          "description": "'g' for expense (gasto), 'i' for income (ingreso)."
+        },
+        "category": {
+          "type": "string",
+          "description": "Category label (e.g., Comida, Transporte, Sueldo)."
+        },
+        "amount": {
+          "type": "number",
+          "description": "Positive monetary amount."
+        },
+        "date": {
+          "type": "string",
+          "description": "ISO local date string YYYY-MM-DD."
+        },
+        "note": {
+          "type": "string",
+          "description": "Optional descriptive note."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when updated (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": ["userId", "type", "category", "amount", "date", "createdAt", "updatedAt"]
+    },
+    "CategoryBudget": {
+      "title": "CategoryBudget",
+      "description": "Spending limit configured for an expense category and period granularity (DAY, WEEK, MONTH).",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID owning this budget."
+        },
+        "category": {
+          "type": "string",
+          "description": "Expense category name."
+        },
+        "granularity": {
+          "type": "string",
+          "enum": ["DAY", "WEEK", "MONTH"],
+          "description": "Budget period granularity (defaults to MONTH if absent)."
+        },
+        "limit": {
+          "type": "number",
+          "description": "Period limit amount (0 means no limit)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when updated (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": ["userId", "category", "limit", "createdAt", "updatedAt"]
+    },
+    "SavingsGoal": {
+      "title": "SavingsGoal",
+      "description": "A user savings goal with target amount and optional target date.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID owning this goal."
+        },
+        "name": {
+          "type": "string",
+          "description": "Display name of the savings goal."
+        },
+        "target": {
+          "type": "number",
+          "description": "Target monetary amount (> 0)."
+        },
+        "dueDate": {
+          "type": "string",
+          "description": "Optional target date YYYY-MM-DD."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when updated (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": ["userId", "name", "target", "createdAt", "updatedAt"]
+    },
+    "GoalEntry": {
+      "title": "GoalEntry",
+      "description": "A deposit or withdrawal entry against a savings goal.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID owning this entry."
+        },
+        "goalId": {
+          "type": "string",
+          "description": "Parent SavingsGoal document ID."
+        },
+        "date": {
+          "type": "string",
+          "description": "Entry date YYYY-MM-DD."
+        },
+        "amount": {
+          "type": "number",
+          "description": "Signed amount (positive for deposit, negative for withdrawal)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when updated (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": ["userId", "goalId", "date", "amount", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/UserSettings" },
+      "description": "Stores per-user currency preferences (document id: preferences)."
+    },
+    "/users/{userId}/transactions/{transactionId}": {
+      "schema": { "$ref": "#/entities/Transaction" },
+      "description": "Stores per-user income and expense movements."
+    },
+    "/users/{userId}/budgets/{budgetId}": {
+      "schema": { "$ref": "#/entities/CategoryBudget" },
+      "description": "Stores per-user spending limits by category and period granularity."
+    },
+    "/users/{userId}/goals/{goalId}": {
+      "schema": { "$ref": "#/entities/SavingsGoal" },
+      "description": "Stores per-user savings goals."
+    },
+    "/users/{userId}/goalEntries/{entryId}": {
+      "schema": { "$ref": "#/entities/GoalEntry" },
+      "description": "Stores deposits and withdrawals linked to a savings goal."
+    }
+  }
+}
